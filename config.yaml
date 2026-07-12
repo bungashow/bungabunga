@@ -1,0 +1,54 @@
+# ── CallScout configuration ──────────────────────────────────────────────
+# Universe: your personal watchlist. Scanned by default when no --sector /
+# --tickers flag is given.
+watchlist:
+  - NVDA
+  - AMD
+  - TSLA
+  - PLTR
+  - COIN
+
+# Sector presets: scan one with `python -m callscout scan --sector <name>`.
+# Add your own sectors or tickers freely.
+sectors:
+  semiconductors: [NVDA, AMD, AVGO, TSM, MU, INTC, QCOM, ARM, SMCI, MRVL]
+  megacap_tech:   [AAPL, MSFT, GOOGL, AMZN, META, NVDA, TSLA]
+  ai_software:    [PLTR, SNOW, CRWD, DDOG, NET, MDB, AI, PATH]
+  energy:         [XOM, CVX, OXY, SLB, COP, FSLR, ENPH]
+  biotech:        [LLY, NVO, MRNA, VRTX, REGN, AMGN, CRSP]
+  financials:     [JPM, GS, MS, BAC, SCHW, COIN, HOOD]
+  defense:        [LMT, RTX, NOC, GD, PLTR, KTOS, AVAV]
+  consumer:       [NKE, SBUX, MCD, LULU, CMG, DIS, ABNB]
+  crypto_adjacent: [COIN, HOOD, MSTR, MARA, RIOT, CLSK]
+
+# Signal thresholds ───────────────────────────────────────────────────────
+signals:
+  technical:
+    volume_spike_ratio: 2.0     # today's volume vs 20-day average
+    breakout_lookback: 20       # close above the prior N-day high
+    momentum_5d_pct: 4.0        # 5-day return considered "hot"
+    rsi_min: 50                 # RSI sweet spot: rising but not exhausted
+    rsi_max: 78
+  options_flow:
+    min_dte: 7                  # expiries considered for flow analysis
+    max_dte: 45
+    call_vol_oi_ratio: 0.6      # total call volume / open interest = fresh positioning
+    call_put_vol_ratio: 2.0     # calls traded vs puts traded = bullish tilt
+  news:
+    max_items: 10
+
+# Score weights (must sum to 1.0) and alert threshold ─────────────────────
+scoring:
+  weights:
+    technical: 0.45
+    options_flow: 0.35
+    news: 0.20
+  alert_threshold: 55           # tickers scoring >= this are flagged as alerts
+
+# Suggested-call selection ────────────────────────────────────────────────
+call_picker:
+  target_dte: 45                # aim for the expiry closest to this
+  min_dte: 30
+  max_dte: 60
+  otm_pct: 5.0                  # strike ~5% above spot
+  min_open_interest: 100        # liquidity floor
