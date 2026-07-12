@@ -62,6 +62,41 @@ Tutto in [`config.yaml`](config.yaml):
            breakeven 230.90 (+9.5% from spot by expiry)
 ```
 
+## Verificare che funziona
+
+Due livelli di verifica:
+
+**1. Il software gira?** Lancia una scansione con `-v`: vedi i ticker processati
+e il report con dati di mercato reali.
+
+```bash
+python -m callscout scan --tickers NVDA,AMD -v
+```
+
+**2. I segnali hanno valore predittivo?** Il comando `backtest` riesegue il
+segnale tecnico su ogni giorno dello storico (stesso identico codice dello
+scanner live) e misura cosa ha fatto il titolo nei 30 giorni successivi,
+confrontando i giorni-segnale con *tutti* i giorni (baseline):
+
+```bash
+python -m callscout backtest --years 2                 # watchlist, 2 anni
+python -m callscout backtest --sector semiconductors --years 3
+python -m callscout backtest --horizon 45 --target-pct 8 --min-tech-score 60
+```
+
+```
+ticker   signals    hit   base   edge      ret  base ret  max gain
+------------------------------------------------------------------------------
+TSLA          19    84%    67%  +17pp   +16.6%     +5.7%    +26.8%
+...
+TOTAL        107    78%    73%   +5pp   +15.3%     +6.8%    +26.1%
+```
+
+Se `edge` è positivo e `ret` batte `base ret`, il segnale fa meglio del caso:
+è questo che valida lo screener, non il singolo trade azzeccato. Nota: con i
+dati gratuiti è backtestabile solo la famiglia tecnica; flusso opzioni e news
+richiedono archivi storici (vedi sotto) o l'accumulo di snapshot nel tempo.
+
 ## ⚠️ Disclaimer
 
 Questo è uno **screener**, non consulenza finanziaria. Nessun segnale prevede
